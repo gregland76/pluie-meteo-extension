@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a3a5c"/>
+      <stop offset="100%" stop-color="#0c1a2b"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="url(#bg)"/>
+  <!-- Nuage -->
+  <ellipse cx="64" cy="40" rx="30" ry="18" fill="#4a657d"/>
+  <ellipse cx="48" cy="46" rx="20" ry="14" fill="#4a657d"/>
+  <ellipse cx="80" cy="46" rx="20" ry="14" fill="#4a657d"/>
+  <!-- Gouttes de pluie -->
+  <line x1="40" y1="62" x2="36" y2="82" stroke="#64b5f6" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+  <line x1="55" y1="60" x2="51" y2="80" stroke="#64b5f6" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <line x1="70" y1="62" x2="66" y2="82" stroke="#64b5f6" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+  <line x1="85" y1="60" x2="81" y2="80" stroke="#64b5f6" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <line x1="48" y1="74" x2="44" y2="94" stroke="#64b5f6" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+  <line x1="63" y1="72" x2="59" y2="92" stroke="#64b5f6" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <line x1="78" y1="74" x2="74" y2="94" stroke="#64b5f6" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+</svg>

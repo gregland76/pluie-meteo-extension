@@ -1,0 +1,269 @@
+/* popup.css */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 320px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, #0c1a2b 0%, #1a3a5c 50%, #0c1a2b 100%);
+  color: #e0e8f0;
+}
+
+.popup-container {
+  padding: 16px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logo {
+  font-size: 28px;
+}
+
+.header h1 {
+  font-size: 18px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #64b5f6, #ce93d8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Sections */
+.section {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Météo */
+.weather-section {
+  text-align: center;
+}
+
+.weather-info {
+  font-size: 14px;
+  margin-bottom: 8px;
+  min-height: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.weather-icon {
+  font-size: 36px;
+}
+
+.weather-temp {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.weather-desc {
+  font-size: 12px;
+  color: #90a4ae;
+}
+
+.weather-rain {
+  font-size: 12px;
+  color: #64b5f6;
+}
+
+.loading {
+  color: #90a4ae;
+  font-style: italic;
+}
+
+/* Localisation */
+.location-info {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.city {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.location-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+#citySearch {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e0e8f0;
+  font-size: 12px;
+  outline: none;
+}
+
+#citySearch:focus {
+  border-color: #64b5f6;
+}
+
+#citySearch::placeholder {
+  color: #607d8b;
+}
+
+/* Boutons */
+.btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e0e8f0;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.btn-small {
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+/* Toggle switch */
+.toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 24px;
+  transition: 0.3s;
+}
+
+.slider::before {
+  content: '';
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background: #e0e8f0;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+input:checked + .slider {
+  background: #4fc3f7;
+}
+
+input:checked + .slider::before {
+  transform: translateX(22px);
+}
+
+/* Intensité */
+.intensity-row {
+  margin-bottom: 12px;
+}
+
+.intensity-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.intensity-btn {
+  flex: 1;
+  padding: 8px 4px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.06);
+  color: #90a4ae;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.2s;
+}
+
+.intensity-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #e0e8f0;
+}
+
+.intensity-btn.active {
+  border-color: #4fc3f7;
+  background: rgba(79, 195, 247, 0.15);
+  color: #4fc3f7;
+}
+
+/* Auto mode */
+.auto-row {
+  margin-top: 4px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #90a4ae;
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  accent-color: #4fc3f7;
+}
+
+/* Footer */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: #546e7a;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuration — Pluie Météo</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="options-container">
+    <header class="options-header">
+      <span class="logo">🌧️</span>
+      <h1>Pluie Météo</h1>
+      <p class="subtitle">Configuration de l'extension</p>
+    </header>
+
+    <!-- Localisation -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-icon">📍</span>
+        <h2>Localisation</h2>
+      </div>
+      <div class="card-body">
+        <div class="field-group">
+          <label for="configCityName">Ville</label>
+          <div class="city-row">
+            <input type="text" id="configCityName" placeholder="Rechercher une ville..." />
+            <button class="btn" id="configSearchCity">🔍 Rechercher</button>
+          </div>
+          <div class="search-results" id="searchResults"></div>
+        </div>
+
+        <div class="field-group">
+          <label>Coordonnées</label>
+          <div class="coords-row">
+            <input type="number" id="configLatitude" placeholder="Latitude" step="0.0001" />
+            <input type="number" id="configLongitude" placeholder="Longitude" step="0.0001" />
+            <button class="btn" id="configDetectLocation">📍 Me localiser</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Météo actuelle</label>
+          <div id="configWeatherDisplay" class="weather-display">
+            <span class="weather-placeholder">Aucune donnée — utilisez les champs ci-dessus</span>
+          </div>
+          <button class="btn btn-secondary" id="configRefreshWeather">🔄 Actualiser la météo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pluie -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-icon">🌧️</span>
+        <h2>Quantité de pluie &amp; Intensité</h2>
+      </div>
+      <div class="card-body">
+        <div class="field-group">
+          <label>Seuils de pluie (mode automatique)</label>
+          <p class="field-hint">L'intensité de la pluie affichée sur les pages dépend de ces valeurs.</p>
+          <div class="thresholds-grid">
+            <div class="threshold-item">
+              <span class="threshold-label">🌦️ Pluie légère</span>
+              <div class="threshold-inputs">
+                <span>de</span>
+                <input type="number" id="thresholdLightMin" value="0.1" step="0.1" min="0" />
+                <span>à</span>
+                <input type="number" id="thresholdLightMax" value="2" step="0.1" min="0" />
+                <span>mm</span>
+              </div>
+            </div>
+            <div class="threshold-item">
+              <span class="threshold-label">🌧️ Pluie modérée</span>
+              <div class="threshold-inputs">
+                <span>de</span>
+                <input type="number" id="thresholdModerateMin" value="2" step="0.1" min="0" />
+                <span>à</span>
+                <input type="number" id="thresholdModerateMax" value="10" step="0.1" min="0" />
+                <span>mm</span>
+              </div>
+            </div>
+            <div class="threshold-item">
+              <span class="threshold-label">⛈️ Pluie forte</span>
+              <div class="threshold-inputs">
+                <span>plus de</span>
+                <input type="number" id="thresholdHeavyMin" value="10" step="0.1" min="0" />
+                <span>mm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Paramètres avancés des gouttes</label>
+          <div class="advanced-grid">
+            <div class="adv-item">
+              <label for="dropMaxLight">Gouttes max (léger)</label>
+              <input type="range" id="dropMaxLight" min="10" max="100" value="40" />
+              <span id="dropMaxLightVal">40</span>
+            </div>
+            <div class="adv-item">
+              <label for="dropMaxModerate">Gouttes max (modéré)</label>
+              <input type="range" id="dropMaxModerate" min="30" max="250" value="100" />
+              <span id="dropMaxModerateVal">100</span>
+            </div>
+            <div class="adv-item">
+              <label for="dropMaxHeavy">Gouttes max (fort)</label>
+              <input type="range" id="dropMaxHeavy" min="60" max="500" value="200" />
+              <span id="dropMaxHeavyVal">200</span>
+            </div>
+            <div class="adv-item">
+              <label for="dropSpeed">Vitesse des gouttes</label>
+              <select id="dropSpeed">
+                <option value="0.7">Lente</option>
+                <option value="1" selected>Normale</option>
+                <option value="1.4">Rapide</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comportement -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-icon">⚙️</span>
+        <h2>Comportement</h2>
+      </div>
+      <div class="card-body">
+        <div class="field-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="configAutoMode" />
+            <span>Mode automatique (intensité basée sur la météo)</span>
+          </label>
+        </div>
+        <div class="field-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="configAutoStart" />
+            <span>Démarrer la pluie automatiquement au chargement des pages</span>
+          </label>
+        </div>
+        <div class="field-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="configShowSplash" checked />
+            <span>Afficher les éclaboussures au sol</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <div class="actions-bar">
+      <button class="btn btn-primary" id="configSave">💾 Enregistrer</button>
+      <button class="btn btn-secondary" id="configReset">↩️ Réinitialiser</button>
+      <span class="save-status" id="saveStatus"></span>
+    </div>
+
+    <footer class="options-footer">
+      <span>Données météo : <a href="https://open-meteo.com" target="_blank">Open-Meteo</a> (gratuit, sans clé API)</span>
+    </footer>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

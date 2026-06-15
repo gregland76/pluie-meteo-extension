@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pluie Météo</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <div class="header">
+      <span class="logo">🌧️</span>
+      <h1>Pluie Météo</h1>
+    </div>
+
+    <!-- Section Météo -->
+    <div class="section weather-section" id="weatherSection">
+      <div class="weather-info" id="weatherInfo">
+        <span class="loading">Chargement de la météo...</span>
+      </div>
+      <button class="btn btn-small" id="refreshWeather">🔄 Actualiser</button>
+    </div>
+
+    <!-- Section Localisation -->
+    <div class="section location-section">
+      <div class="location-info" id="locationInfo">
+        <span class="city" id="cityName">—</span>
+      </div>
+      <div class="location-actions">
+        <button class="btn btn-small" id="detectLocation">📍 Me localiser</button>
+        <input type="text" id="citySearch" placeholder="Ou entrer une ville..." />
+        <button class="btn btn-small" id="searchCity">🔍</button>
+      </div>
+    </div>
+
+    <!-- Section Contrôle Pluie -->
+    <div class="section control-section">
+      <div class="toggle-row">
+        <span class="label">Activer la pluie</span>
+        <label class="switch">
+          <input type="checkbox" id="rainToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="intensity-row" id="intensityRow">
+        <span class="label">Intensité</span>
+        <div class="intensity-buttons">
+          <button class="intensity-btn" data-intensity="1" id="btnLight">🌦️ Léger</button>
+          <button class="intensity-btn" data-intensity="2" id="btnModerate">🌧️ Modéré</button>
+          <button class="intensity-btn" data-intensity="3" id="btnHeavy">⛈️ Fort</button>
+        </div>
+      </div>
+
+      <div class="auto-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="autoMode">
+          <span>Mode automatique (basé sur la météo)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="footer">
+      <button class="btn btn-small" id="openOptions">⚙️ Configuration</button>
+      <span>Données : Open-Meteo</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+generate-icons.js
+package.json
+package-lock.json
+*.zip
+.DS_Store

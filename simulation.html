@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌧️ Simulation — Pluie Météo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0a1628 0%, #142b4a 50%, #0a1628 100%);
+      color: #e0e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== BARRE DE CONTRÔLE ===== */
+    .sim-controls {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 22, 40, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px);
+      border-radius: 16px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      z-index: 2147483647;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .sim-controls .title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      background: linear-gradient(135deg, #64b5f6, #ce93d8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .sim-controls .separator {
+      width: 1px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-group label {
+      font-size: 12px;
+      color: #90a4ae;
+      white-space: nowrap;
+    }
+
+    .intensity-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.06);
+      color: #90a4ae;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+
+    .intensity-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e0e8f0;
+    }
+
+    .intensity-btn.active {
+      border-color: #4fc3f7;
+      background: rgba(79, 195, 247, 0.15);
+      color: #4fc3f7;
+    }
+
+    /* Toggle switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 22px;
+      transition: 0.3s;
+    }
+
+    .slider::before {
+      content: '';
+      position: absolute;
+      height: 16px; width: 16px;
+      left: 3px; bottom: 3px;
+      background: #e0e8f0;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    input:checked + .slider { background: #4fc3f7; }
+    input:checked + .slider::before { transform: translateX(18px); }
+
+    /* Infos météo simulées */
+    .sim-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .sim-info .weather-badge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 20px;
+    }
+
+    .sim-info .rain-value {
+      color: #64b5f6;
+      font-weight: 600;
+    }
+
+    /* ===== GOUTTES DE PLUIE ===== */
+    .rain-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 2147483646;
+      overflow: hidden;
+    }
+
+    .rain-drop {
+      position: absolute;
+      top: -40px;
+      background: linear-gradient(
+        to bottom,
+        rgba(174, 194, 224, 0) 0%,
+        rgba(174, 194, 224, 0.6) 50%,
+        rgba(174, 194, 224, 0.9) 100%
+      );
+      width: 2px;
+      height: 20px;
+      border-radius: 0 0 3px 3px;
+      animation: rainFall linear forwards;
+      animation-iteration-count: infinite;
+    }
+
+    @keyframes rainFall {
+      0%   { transform: translateY(-40px) rotate(15deg); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateY(100vh) rotate(15deg); opacity: 0; }
+    }
+
+    /* ===== CONTENU DE LA PAGE ===== */
+    .page-content {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 60px 24px 140px;
+    }
+
+    .page-content h1 {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .page-content .subtitle {
+      font-size: 16px;
+      color: #78909c;
+      margin-bottom: 32px;
+    }
+
+    .demo-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .demo-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .demo-card h3 {
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .demo-card p {
+      font-size: 13px;
+      color: #90a4ae;
+      line-height: 1.6;
+    }
+
+    .demo-card .big-emoji {
+      font-size: 40px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .sim-controls {
+        flex-wrap: wrap;
+        justify-content: center;
+        bottom: 12px;
+        padding: 12px 16px;
+        width: calc(100% - 24px);
+      }
+      .sim-controls .separator { display: none; }
+      .demo-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== CONTENU DE LA PAGE ===== -->
+  <div class="page-content">
+    <h1>🌧️ Simulation Pluie Météo</h1>
+    <p class="subtitle">Démonstration de l'extension — utilisez les contrôles en bas d'écran</p>
+
+    <div class="demo-cards">
+      <div class="demo-card">
+        <div class="big-emoji">📍</div>
+        <h3>Localisation</h3>
+        <p>L'extension détecte votre position ou utilise une ville choisie pour récupérer la météo en temps réel via Open-Meteo.</p>
+      </div>
+      <div class="demo-card">
+        <div class="big-emoji">🌧️</div>
+        <h3>Pluie proportionnelle</h3>
+        <p>Plus il pleut dans la réalité, plus il pleut sur votre écran. 3 niveaux d'intensité basés sur les mm de précipitations.</p>
+      </div>
+      <div class="demo-card">
+        <div class="big-emoji">🤖</div>
+        <h3>Mode automatique</h3>
+        <p>Activez le mode auto et l'intensité s'ajuste toute seule en fonction des données météo, avec rafraîchissement toutes les 15 minutes.</p>
+      </div>
+      <div class="demo-card">
+        <div class="big-emoji">⚙️</div>
+        <h3>Configuration avancée</h3>
+        <p>Seuils de pluie personnalisables, nombre de gouttes, vitesse d'animation, éclaboussures — tout est réglable.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CONTENEUR DE PLUIE ===== -->
+  <div class="rain-container" id="rainContainer"></div>
+
+  <!-- ===== BARRE DE CONTRÔLE ===== -->
+  <div class="sim-controls">
+    <span class="title">🌧️ Pluie Météo</span>
+    <div class="separator"></div>
+
+    <div class="control-group">
+      <label>Activer</label>
+      <label class="switch">
+        <input type="checkbox" id="simToggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="separator"></div>
+
+    <div class="control-group">
+      <label>Intensité</label>
+      <button class="intensity-btn" data-intensity="1" id="simLight">🌦️ Léger</button>
+      <button class="intensity-btn active" data-intensity="2" id="simModerate">🌧️ Modéré</button>
+      <button class="intensity-btn" data-intensity="3" id="simHeavy">⛈️ Fort</button>
+    </div>
+
+    <div class="separator"></div>
+
+    <div class="sim-info">
+      <span class="weather-badge">🌧️ <span class="rain-value" id="simRainDisplay">5.2 mm</span></span>
+      <span style="color:#78909c;font-size:12px" id="simCityDisplay">Paris, France</span>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // === ÉLÉMENTS ===
+      const container = document.getElementById('rainContainer');
+      const toggle = document.getElementById('simToggle');
+      const btnLight = document.getElementById('simLight');
+      const btnModerate = document.getElementById('simModerate');
+      const btnHeavy = document.getElementById('simHeavy');
+      const rainDisplay = document.getElementById('simRainDisplay');
+      const cityDisplay = document.getElementById('simCityDisplay');
+
+      const intensityBtns = [btnLight, btnModerate, btnHeavy];
+
+      // === ÉTAT ===
+      let isRunning = true;
+      let currentIntensity = 2;
+      let activeDrops = [];
+      let animId = null;
+      let lastSpawn = 0;
+
+      // Paramètres par niveau
+      const config = {
+        1: { maxDrops: 40, spawnRate: 20, rainMm: '1.2 mm', label: 'Léger' },
+        2: { maxDrops: 100, spawnRate: 60, rainMm: '5.2 mm', label: 'Modéré' },
+        3: { maxDrops: 200, spawnRate: 120, rainMm: '15.8 mm', label: 'Fort' }
+      };
+
+      // === CRÉER UNE GOUTTE ===
+      function createDrop() {
+        const drop = document.createElement('div');
+        drop.className = 'rain-drop';
+
+        const x = Math.random() * window.innerWidth;
+        drop.style.left = x + 'px';
+
+        const height = 12 + Math.random() * 18 + currentIntensity * 4;
+        const width = 1 + Math.random() * 1.5 + currentIntensity * 0.3;
+        drop.style.height = height + 'px';
+        drop.style.width = width + 'px';
+
+        const duration = 0.6 + Math.random() * 1.2 - currentIntensity * 0.15;
+        drop.style.animationDuration = duration + 's';
+
+        container.appendChild(drop);
+        activeDrops.push({ el: drop, createdAt: performance.now(), duration: duration * 1000 });
+
+        cleanupDrops();
+      }
+
+      function cleanupDrops() {
+        const now = performance.now();
+        activeDrops = activeDrops.filter(d => {
+          if (now - d.createdAt > d.duration + 200) {
+            if (d.el.parentNode) d.el.remove();
+            return false;
+          }
+          return true;
+        });
+      }
+
+      // === BOUCLE D'ANIMATION ===
+      function rainLoop(timestamp) {
+        if (!isRunning) return;
+
+        const cfg = config[currentIntensity];
+        if (timestamp - lastSpawn > 1000 / cfg.spawnRate) {
+          const dropsToSpawn = Math.max(1, Math.floor(cfg.spawnRate / 60));
+          for (let i = 0; i < dropsToSpawn; i++) {
+            if (activeDrops.length < cfg.maxDrops) {
+              createDrop();
+            }
+          }
+          lastSpawn = timestamp;
+        }
+
+        cleanupDrops();
+        animId = requestAnimationFrame(rainLoop);
+      }
+
+      // === CHANGER L'INTENSITÉ ===
+      function setIntensity(intensity) {
+        currentIntensity = intensity;
+        const cfg = config[intensity];
+
+        intensityBtns.forEach(btn => {
+          btn.classList.toggle('active', parseInt(btn.dataset.intensity) === intensity);
+        });
+
+        rainDisplay.textContent = cfg.rainMm;
+      }
+
+      // === DÉMARRER / ARRÊTER ===
+      function startRain() {
+        if (isRunning) return;
+        isRunning = true;
+        lastSpawn = performance.now();
+        animId = requestAnimationFrame(rainLoop);
+      }
+
+      function stopRain() {
+        isRunning = false;
+        if (animId) { cancelAnimationFrame(animId); animId = null; }
+        activeDrops.forEach(d => { if (d.el.parentNode) d.el.remove(); });
+        activeDrops = [];
+      }
+
+      // === ÉVÉNEMENTS ===
+      toggle.addEventListener('change', () => {
+        if (toggle.checked) {
+          startRain();
+        } else {
+          stopRain();
+        }
+      });
+
+      intensityBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const intensity = parseInt(btn.dataset.intensity);
+          setIntensity(intensity);
+        });
+      });
+
+      // === SIMULATION DE MISE À JOUR MÉTÉO ===
+      function simulateWeatherUpdate() {
+        const cities = [
+          { name: 'Paris, France', rains: ['0.3 mm', '1.2 mm', '5.2 mm', '18.4 mm'] },
+          { name: 'Londres, Royaume-Uni', rains: ['0.8 mm', '2.1 mm', '6.7 mm', '22.1 mm'] },
+          { name: 'Tokyo, Japon', rains: ['0.1 mm', '1.8 mm', '8.3 mm', '35.6 mm'] },
+          { name: 'New York, États-Unis', rains: ['0.0 mm', '0.9 mm', '4.5 mm', '12.3 mm'] }
+        ];
+
+        const city = cities[Math.floor(Math.random() * cities.length)];
+        const rain = city.rains[Math.floor(Math.random() * city.rains.length)];
+        cityDisplay.textContent = city.name;
+        rainDisplay.textContent = rain;
+      }
+
+      // Changement de ville simulé toutes les 8 secondes
+      setInterval(simulateWeatherUpdate, 8000);
+
+      // === DÉMARRAGE ===
+      lastSpawn = performance.now();
+      animId = requestAnimationFrame(rainLoop);
+    })();
+  </script>
+</body>
+</html>
